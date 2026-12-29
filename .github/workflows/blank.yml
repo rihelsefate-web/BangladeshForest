@@ -1,0 +1,27 @@
+name: Build APK
+on: [push, workflow_dispatch]
+jobs:
+  apk:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
+      - name: ZIP খোলা
+        run: unzip -o "BangladeshForest*.zip"
+      - name: নিজের মডেল থাকলে বসানো
+        run: |
+          if [ -f human.glb ]; then
+            cp human.glb BangladeshForest/app/src/main/assets/
+          fi
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: gradle/actions/setup-gradle@v6
+        with:
+          gradle-version: '8.9'
+      - run: gradle assembleDebug
+        working-directory: BangladeshForest
+      - uses: actions/upload-artifact@v7
+        with:
+          path: BangladeshForest/app/build/outputs/apk/debug/app-debug.apk
+          archive: false
